@@ -107,7 +107,9 @@
   .icon-btn:hover { border-color: var(--pink); color: var(--pink); }
   #menuBtn { display: none; }
 
-  .ai-mode-select { max-width: 145px; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; outline: none; }\n  .ai-mode-select:focus { border-color: var(--pink); }\n  .mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); gap: 3px; }
+  .ai-mode-select { max-width: 145px; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; outline: none; }
+  .ai-mode-select:focus { border-color: var(--pink); }
+  .mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); gap: 3px; }
   .mode-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 15px; border-radius: 999px; cursor: pointer; }
   .mode-btn.active[data-mode="keyes"] { background: linear-gradient(135deg, #ff2e97, #b5179e); color: #fff; box-shadow: 0 0 16px rgba(255, 46, 151, 0.55); }
   .mode-btn.active[data-mode="cute"] { background: linear-gradient(135deg, #ff99c8, #e56b9c); color: #fff; box-shadow: 0 0 14px rgba(255, 153, 200, 0.5); }
@@ -244,6 +246,11 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
+        <select class="ai-mode-select" id="aiModeSelect" aria-label="เลือก AI">
+          <option value="both">Both · ทั้งคู่</option>
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Gemini</option>
+        </select>
         <div class="mode-switch">
           <button class="mode-btn active" type="button" data-mode="keyes">Keyes</button>
           <button class="mode-btn" type="button" data-mode="cute">Cute</button>
@@ -372,6 +379,7 @@ function renderHistory() {
 
 function render() {
   applyTheme();
+  document.getElementById('aiModeSelect').value = state.aiMode || 'both';
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
   document.getElementById('modeDesc').textContent = state.mode === 'keyes'
     ? 'โหมด Keyes · ขี้เกียจ กวน ปากจัด แต่โคตรแม่น'
@@ -453,6 +461,7 @@ async function fetchReply(chat, attachments) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         mode: state.mode,
+        aiMode: state.aiMode || 'both',
         messages: chat.messages.slice(0, -1).map(m => ({ role: m.role, text: m.text })),
         attachments
       })
