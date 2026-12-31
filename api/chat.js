@@ -183,6 +183,10 @@ export default async function handler(req, res) {
           "\\n\\n## มุมมองจาก Gemini\\n" + results.gemini.text +
           "\\n\\n_ระบบรวมคำตอบอัตโนมัติไม่สำเร็จ จึงแสดงคำตอบต้นฉบับทั้งสองตัว_";
       }
+    } else if (aiMode === "both") {
+      const failed = Object.entries(results).filter(([, item]) => item.status === "error");
+      const warning = failed.map(([provider, item]) => provider + " ใช้งานไม่ได้: " + item.error).join("\n");
+      reply = "หมายเหตุ: " + warning + "\n\n" + successful.map((item) => item.text).join("\n\n");
     } else {
       reply = successful.map((item) => item.text).join("\n\n");
     }
