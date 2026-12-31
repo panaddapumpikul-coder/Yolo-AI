@@ -107,7 +107,7 @@
   .icon-btn:hover { border-color: var(--pink); color: var(--pink); }
   #menuBtn { display: none; }
 
-  .mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); gap: 3px; }
+  .ai-mode-select { max-width: 145px; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; outline: none; }\n  .ai-mode-select:focus { border-color: var(--pink); }\n  .mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); gap: 3px; }
   .mode-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 15px; border-radius: 999px; cursor: pointer; }
   .mode-btn.active[data-mode="keyes"] { background: linear-gradient(135deg, #ff2e97, #b5179e); color: #fff; box-shadow: 0 0 16px rgba(255, 46, 151, 0.55); }
   .mode-btn.active[data-mode="cute"] { background: linear-gradient(135deg, #ff99c8, #e56b9c); color: #fff; box-shadow: 0 0 14px rgba(255, 153, 200, 0.5); }
@@ -281,7 +281,7 @@
 
 <script>
 const STORE_KEY = 'yolo_ai_standalone_v2';
-let state = { mode: 'keyes', theme: 'dark', activeId: null, chats: [] };
+let state = { mode: 'keyes', aiMode: 'both', theme: 'dark', activeId: null, chats: [] };
 let searchQuery = '';
 let pendingFiles = [];
 
@@ -513,7 +513,7 @@ searchClear.addEventListener('click', () => {
   searchInput.focus();
 });
 
-document.querySelectorAll('.mode-btn').forEach(btn => {
+document.getElementById('aiModeSelect').addEventListener('change', e => {\n  state.aiMode = e.target.value; save();\n  notify(`เลือก ${state.aiMode === 'both' ? 'OpenAI + Gemini' : state.aiMode === 'openai' ? 'OpenAI' : 'Gemini'} แล้ว`);\n});\n\ndocument.querySelectorAll('.mode-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     state.mode = btn.dataset.mode; save(); render();
     notify(`สลับเป็นโหมด ${state.mode === 'keyes' ? 'Keyes' : 'Cute'} แล้ว`);
