@@ -108,11 +108,11 @@ export default async function handler(req, res) {
 
   const lastUserMsg = [...messages].reverse().find((m) => m.role === "user")?.text || "";
   const toolContexts = [];
-  const ghMatch = lastUserMsg.match(/https?:\\/\\/github\\.com\\/([^\\/\\s]+)\\/([^\\/\\s#?]+)/i);
+  const ghMatch = lastUserMsg.match(/https?:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+)/i);
   if (ghMatch) {
-    toolContexts.push(await inspectGitHubRepo(ghMatch[1], ghMatch[2].replace(/\\.git$/i, "")));
+    toolContexts.push(await inspectGitHubRepo(ghMatch[1], ghMatch[2].replace(/\.git$/i, "")));
   } else {
-    const urlMatch = lastUserMsg.match(/https?:\\/\\/[^\\s"'<>]+/i);
+    const urlMatch = lastUserMsg.match(/https?:\/\/[^\s"'<>]+/i);
     if (urlMatch) toolContexts.push(await inspectPublicWeb(urlMatch[0]));
   }
 
@@ -125,7 +125,7 @@ export default async function handler(req, res) {
   const preparedMessages = messages.map((m, index) => {
     const text = String(m.text || "").slice(0, 12000);
     const extra = index === messages.length - 1 && toolContexts.length
-      ? "\\n\\n" + toolContexts.join("\\n\\n")
+      ? "\n\n" + toolContexts.join("\n\n")
       : "";
     return {
       role: m.role === "assistant" ? "assistant" : "user",
@@ -180,12 +180,12 @@ export default async function handler(req, res) {
           openaiText: results.openai.text, geminiText: results.gemini.text, timeoutMs
         });
       } catch (error) {
-        reply = "## มุมมองจาก Sister AI (OpenAI)\\n" + results.openai.text +
+        reply = "## มุมมองจาก Sister AI (OpenAI)\n" + results.openai.text +
           "\\n\\n## มุมมองจาก Gemini\\n" + results.gemini.text +
           "\\n\\n_ระบบรวมคำตอบอัตโนมัติไม่สำเร็จ จึงแสดงคำตอบต้นฉบับทั้งสองตัว_";
       }
     } else {
-      reply = successful.map((item) => item.text).join("\\n\\n");
+      reply = successful.map((item) => item.text).join("\n\n");
     }
 
     return res.status(200).json({ reply, aiMode, results });
