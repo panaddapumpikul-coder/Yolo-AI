@@ -55,7 +55,7 @@ export async function callGemini({ apiKey, model, instructions, messages, attach
           if (file.kind === "inline" && file.data && file.mimeType) {
             parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
           } else if (file.kind === "text" && file.content) {
-            parts.push({ text: "\\n--- ไฟล์แนบ: " + String(file.name || "file") + " ---\\n" + String(file.content).slice(0, 12000) });
+            parts.push({ text: "\n--- ไฟล์แนบ: " + String(file.name || "file") + " ---\n" + String(file.content).slice(0, 12000) });
           }
         }
       }
