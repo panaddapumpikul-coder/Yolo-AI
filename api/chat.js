@@ -111,9 +111,8 @@ export default async function handler(req, res) {
   const ghMatch = lastUserMsg.match(/https?:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+)/i);
   if (ghMatch) {
     toolContexts.push(await inspectGitHubRepo(ghMatch[1], ghMatch[2].replace(/\.git$/i, "")));
-  } else {
-    const urlMatch = lastUserMsg.match(/https?:\/\/[^\s"'<>]+/i);
-    if (urlMatch) toolContexts.push(await inspectPublicWeb(urlMatch[0]));
+  } else if (/https?:\/\//i.test(lastUserMsg)) {
+    toolContexts.push("[ระบบตรวจสอบลิงก์ทั่วไปถูกปิดชั่วคราวเพื่อป้องกันการเรียก URL ภายในระบบโดยไม่ปลอดภัย]");
   }
 
   const SYSTEM_PROMPTS = {
@@ -175,7 +174,7 @@ export default async function handler(req, res) {
     let reply;
     if (aiMode === "both" && results.openai?.status === "success" && results.gemini?.status === "success") {
       try {
-        reply = await synthesizeWithOpenAI({
+        reply = "## คำตอบสังเคราะห์จาก OpenAI + Gemini\n\n" + await synthesizeWithOpenAI({
           apiKey: openaiKey, model: openaiModel, instructions,
           openaiText: results.openai.text, geminiText: results.gemini.text, timeoutMs
         });
