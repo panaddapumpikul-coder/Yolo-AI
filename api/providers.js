@@ -44,14 +44,23 @@ export async function callOpenAI({ apiKey, model, instructions, messages, timeou
   }
 }
 
-export async function callGemini({ apiKey, model, instructions, messages, timeoutMs }) {
+export async function callGemini({ apiKey, model, instructions, messages, attachments = [], timeoutMs }) {
   if (!apiKey) throw new Error("ยังไม่ได้ตั้งค่า GEMINI_API_KEY");
   const timer = withTimeout(null, timeoutMs);
   try {
-    const contents = messages.slice(-24).map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: String(m.text || "").slice(0, 12000) || "ช่วยตอบข้อความนี้" }]
-    }));
+    const contents = messages.slice(-24).map((m, index, arr) => {
+      const parts = [{ text: String(m.text || "").slice(0, 12000) || "ช่วยตอบข้อความนี้" }];
+      if (index === arr.length - 1) {
+        for (const file of attachments) {
+          if (file.kind === "inline" && file.data && file.mimeType) {
+            parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
+          } else if (file.kind === "text" && file.content) {
+            parts.push({ text: "\\n--- ไฟล์แนบ: " + String(file.name || "file") + " ---\\n" + String(file.content).slice(0, 12000) });
+          }
+        }
+      }
+      return { role: m.role === "assistant" ? "model" : "user", parts };
+    });
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
       {
