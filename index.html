@@ -470,7 +470,7 @@ async function fetchReply(chat, attachments) {
     if (!res.ok) throw new Error(data.error || 'Error');
     chat.messages[lastIdx].text = data.reply;
   } catch (err) {
-    chat.messages[lastIdx].text = `เชื่อมต่อหลังบ้านไม่ได้ (${err.message}) — เช็กว่า Deploy บน Vercel และตั้งค่า GEMINI_API_KEY แล้วนะครับ`;
+    chat.messages[lastIdx].text = `เชื่อมต่อระบบ AI ไม่สำเร็จ (${err.message}) — ตรวจสอบ API Key และการตั้งค่า Deployment นะ`;
   }
   save(); render();
 }
